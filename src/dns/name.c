@@ -59,7 +59,6 @@ dns_name_from_wire (dns_cursor_t *p, dns_name_ref_t *out)
 
     const uint8_t *ptr   = cursor_ptr (&p->cur);
     size_t         start = cursor_bytes (&p->cur);
-    dns_cursor_clear_labels (p, start);
 
     dns_label_iter_t it;
     dns_label_iter_init (&it, ptr, len, 0);
@@ -225,7 +224,6 @@ dns_name_to_wire (dns_cursor_t *p, const dns_name_ref_t *name, bool compress)
     if (!dns_is_ok (err)) return err;
 
     size_t start = cursor_bytes (&p->cur);
-    dns_cursor_clear_labels (p, start);
 
     size_t i      = name->len;
     size_t target = 0;

@@ -21,8 +21,6 @@ dns_cursor_init (dns_cursor_t *p, uint8_t *pkt, size_t len);
 // label starts
 void
 dns_cursor_mark_label (dns_cursor_t *p, size_t nbytes_off);
-void
-dns_cursor_clear_labels (dns_cursor_t *p, size_t from);
 bool
 dns_cursor_test_label (const dns_cursor_t *p, size_t nbytes_off);
 

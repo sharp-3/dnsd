@@ -16,8 +16,8 @@ dns_cursor_mark_label (dns_cursor_t *p, size_t nbytes_off)
         p->label_bitmap[nbytes_off >> 3] |= 1 << (nbytes_off & 0b111);
 }
 
-void
-dns_cursor_clear_labels (dns_cursor_t *p, size_t from)
+static void
+clear_labels (dns_cursor_t *p, size_t from)
 {
     if (DNS_LABEL_POINTER_MAX < from) return;
 
@@ -30,7 +30,7 @@ void
 dns_cursor_rewind (dns_cursor_t *p, const cursor_t *pos)
 {
     p->cur = *pos;
-    dns_cursor_clear_labels (p, cursor_bytes (pos));
+    clear_labels (p, cursor_bytes (pos));
 }
 
 dns_error_t

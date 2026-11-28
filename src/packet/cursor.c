@@ -45,6 +45,7 @@ void
 read_bytes (const cursor_t *c, uint8_t *out, size_t nbytes)
 {
     assert (cursor_is_aligned (c));
+    if (0 == nbytes) return;
     if (!cursor_fits (c, nbytes, 0)) memset (out, 0, nbytes);
     else memcpy (out, cursor_ptr (c), nbytes);
 }
@@ -76,7 +77,7 @@ void
 write_bytes (const cursor_t *c, const uint8_t *data, size_t nbytes)
 {
     assert (cursor_is_aligned (c));
-    if (!cursor_fits (c, nbytes, 0)) return;
+    if (0 == nbytes || !cursor_fits (c, nbytes, 0)) return;
     memcpy (cursor_ptr (c), data, nbytes);
 }
 

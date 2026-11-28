@@ -45,8 +45,10 @@ rdata_txt_debug (const dns_rdata_txt_t *self, GString *gs)
     for (size_t pos = 0; pos < self->len; pos += 1 + d[pos])
     {
         if (pos) g_string_append_c (gs, ' ');
+        size_t end  = pos + 1 + d[pos];
+        size_t stop = self->len < end ? self->len : end;
         g_string_append_c (gs, '"');
-        for (size_t i = pos + 1; i <= pos + d[pos]; i++)
+        for (size_t i = pos + 1; i < stop; i++)
         {
             uint8_t c = d[i];
             if ('"' == c || '\\' == c) g_string_append_printf (gs, "\\%c", c);
@@ -54,5 +56,6 @@ rdata_txt_debug (const dns_rdata_txt_t *self, GString *gs)
             else g_string_append_c (gs, (char)c);
         }
         g_string_append_c (gs, '"');
+        if (self->len < end) g_string_append (gs, " [truncated]");
     }
 }

@@ -1,6 +1,16 @@
 #include "common.h"
 #include "packet/cursor.h"
 
+static dns_error_t
+check_strings (const uint8_t *data, size_t len)
+{
+    if (0 == len) return DNS_ERR_BAD_RDATA;
+    size_t pos = 0;
+    while (pos < len)
+        pos += 1 + data[pos];
+    return len < pos ? DNS_ERR_BAD_RDATA : DNS_OK;
+}
+
 dns_error_t
 dns_rdata_txt_from_wire (dns_cursor_t *p, size_t len, dns_rdata_txt_t *out)
 {
@@ -22,9 +32,10 @@ dns_error_t
 dns_rdata_txt_to_wire (dns_cursor_t *p, const dns_rdata_txt_t *rd, bool compress)
 {
     (void)compress;
-    cursor_t start = p->cur;
-    emit_bytes (&p->cur, rd->data, rd->len);
-    return rdata_end (p, &start, DNS_OK, DNS_ERR_NO_SPACE);
+    cursor_t    start = p->cur;
+    dns_error_t err   = check_strings (rd->data, rd->len);
+    if (dns_is_ok (err)) emit_bytes (&p->cur, rd->data, rd->len);
+    return rdata_end (p, &start, err, DNS_ERR_NO_SPACE);
 }
 
 void

@@ -20,7 +20,10 @@ server_query_body_validation (const dns_cursor_t *dcur, const dns_message_t *msg
     {
         size_t      len;
         dns_error_t err = dns_name_to_uncompressed_length (dcur, &msg->question[i].qname, &len);
+        if (DNS_OK_NAME_TOO_LONG == err) return DNS_ERR_NAME_TOO_LONG;
         if (DNS_OK != err) return err;
     }
+    if (!cursor_is_aligned (&dcur->cur) || cursor_bytes (&dcur->cur) < dcur->cur.len)
+        return DNS_ERR_TRAILING_DATA;
     return DNS_OK;
 }

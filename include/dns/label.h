@@ -34,7 +34,7 @@ dns_label_equal (const uint8_t *a, const uint8_t *b);
 
 // label <--> text
 dns_error_t
-dns_label_from_string (uint8_t *self, const char **str);
+dns_label_from_string (uint8_t *self, const char *str);
 dns_error_t
 dns_label_to_string (const uint8_t *self, GString *gs);
 

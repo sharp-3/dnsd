@@ -83,15 +83,15 @@ parse_decimal_escape (const char *p, uint8_t *out)
 }
 
 dns_error_t
-dns_label_from_string (uint8_t *self, const char **str)
+dns_label_from_string (uint8_t *self, const char *str)
 {
-    uint8_t     label[1 + DNS_LABEL_MAX];
-    const char *p = *str;
-    size_t      n = 0;
+    uint8_t label[1 + DNS_LABEL_MAX];
+    size_t  n = 0;
 
-    for (; '.' != *p && '\0' != *p; p++)
+    for (const char *p = str; '\0' != *p; p++)
     {
         uint8_t c = (uint8_t)*p;
+        if ('.' == c) return DNS_ERR_BAD_TEXT;
         if ('\\' == c)
         {
             if (g_ascii_isdigit (p[1]))
@@ -114,7 +114,6 @@ dns_label_from_string (uint8_t *self, const char **str)
 
     label[0] = n;
     memcpy (self, label, 1 + n);
-    *str = p;
     return DNS_OK;
 }
 

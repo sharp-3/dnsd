@@ -71,6 +71,17 @@ dns_name_from_wire (dns_cursor_t *p, dns_name_ref_t *out)
     return err;
 }
 
+#define LABEL_TEXT_MAX (DNS_LABEL_MAX * (sizeof "\\000" - 1))
+
+static size_t
+label_text_length (const char *s)
+{
+    size_t i = 0;
+    for (; '\0' != s[i] && '.' != s[i]; i++)
+        if ('\\' == s[i] && '\0' != s[i + 1]) i++;
+    return i;
+}
+
 static dns_error_t
 name_parse (const char *str, uint8_t *buf, size_t *len)
 {
@@ -80,12 +91,19 @@ name_parse (const char *str, uint8_t *buf, size_t *len)
 
     while ('\0' != *s)
     {
-        uint8_t     label[1 + DNS_LABEL_MAX];
-        dns_error_t err = dns_label_from_string (label, &s);
+        size_t text_len = label_text_length (s);
+        if (LABEL_TEXT_MAX < text_len) return DNS_ERR_NAME_LABEL_TOO_LONG;
+
+        char    text[LABEL_TEXT_MAX + 1];
+        uint8_t label[1 + DNS_LABEL_MAX];
+        memcpy (text, s, text_len);
+        text[text_len]  = '\0';
+        dns_error_t err = dns_label_from_string (label, text);
         if (DNS_OK != err) return err;
         if (0 == label[0]) return DNS_ERR_BAD_TEXT;
         if (NULL != buf) memcpy (buf + n, label, dns_label_size (label));
         n += dns_label_size (label);
+        s += text_len;
         if ('.' == *s) s++;
     }
     if (NULL != buf) buf[n] = 0;

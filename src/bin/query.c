@@ -259,6 +259,14 @@ uncompress_record (const dns_cursor_t *p, dns_record_t *rr)
     return err;
 }
 
+static void
+report (dns_error_t err, const char *where)
+{
+    if (DNS_OK == err) return;
+    if (dns_is_ok (err)) printf (";; %s: %s\n", where, dns_error_str (err));
+    else printf (";; error in %s: %s\n", where, dns_error_str (err));
+}
+
 static bool
 print_records (const char *title, unsigned count, dns_cursor_t *p)
 {
@@ -267,17 +275,16 @@ print_records (const char *title, unsigned count, dns_cursor_t *p)
     printf ("\n;; %s SECTION:\n", title);
     for (unsigned i = 0; i < count; i++)
     {
+        char where[64];
+        snprintf (where, sizeof where, "%s section, record %u", title, i + 1);
         dns_record_t record;
         dns_error_t  err = dns_record_from_wire (p, &record);
-        if (DNS_OK != err)
-            printf (";; error in %s section, record %u: %s\n", title, i + 1, dns_error_str (err));
+        report (err, where);
         if (!dns_is_ok (err)) return false;
         if (uncompressed)
         {
             dns_error_t xerr = uncompress_record (p, &record);
-            if (DNS_OK != xerr && xerr != err)
-                printf (
-                    ";; error in %s section, record %u: %s\n", title, i + 1, dns_error_str (xerr));
+            if (xerr != err) report (xerr, where);
         }
         g_string_truncate (line, 0);
         puts (dns_record_debug (&record, line)->str);
@@ -293,11 +300,8 @@ print_reply (uint8_t *msg, size_t len)
 
     dns_header_t header;
     dns_error_t  err = dns_header_from_wire (&parser, &header);
-    if (DNS_OK != err)
-    {
-        printf (";; error in header: %s\n", dns_error_str (err));
-        return false;
-    }
+    report (err, "header");
+    if (DNS_OK != err) return false;
 
     const dns_header_t *hdr = &header;
     g_string_truncate (line, 0);
@@ -308,8 +312,8 @@ print_reply (uint8_t *msg, size_t len)
     for (unsigned i = 0; ok && i < hdr->qdcount; i++)
     {
         dns_question_t question;
-        if (DNS_OK != (err = dns_question_from_wire (&parser, &question)))
-            printf (";; error in QUESTION section: %s\n", dns_error_str (err));
+        err = dns_question_from_wire (&parser, &question);
+        report (err, "QUESTION section");
         if (!dns_is_ok (err))
         {
             ok = false;
@@ -318,9 +322,10 @@ print_reply (uint8_t *msg, size_t len)
         dns_question_t *q = &question;
         if (uncompressed)
         {
-            err = dns_name_to_uncompressed (&q->qname, &parser, &uncompressed_names[0]);
-            if (DNS_OK != err) printf (";; error in QUESTION section: %s\n", dns_error_str (err));
-            if (dns_is_ok (err)) dns_name_to_ref (&uncompressed_names[0], &q->qname);
+            dns_error_t xerr =
+                dns_name_to_uncompressed (&q->qname, &parser, &uncompressed_names[0]);
+            if (xerr != err) report (xerr, "QUESTION section");
+            if (dns_is_ok (xerr)) dns_name_to_ref (&uncompressed_names[0], &q->qname);
         }
         g_string_truncate (line, 0);
         printf (";%s\n", dns_question_debug (q, line)->str);
@@ -372,8 +377,12 @@ main (int argc, char **argv)
     uint8_t     name_buf[UDP_MAX];
     dns_name_t  name = {.ptr = name_buf, .cap = sizeof name_buf};
     dns_error_t err  = dns_name_from_string (&name, qname);
-    if (DNS_OK != err) fprintf (stderr, "query: bad name '%s': %s\n", qname, dns_error_str (err));
-    if (!dns_is_ok (err)) return 1;
+    if (!dns_is_ok (err))
+    {
+        fprintf (stderr, "query: bad name '%s': %s\n", qname, dns_error_str (err));
+        return 1;
+    }
+    if (DNS_OK != err) fprintf (stderr, "query: name '%s': %s\n", qname, dns_error_str (err));
 
     dns_question_t q = {.qtype = qtype, .qclass = qclass};
     dns_name_to_ref (&name, &q.qname);

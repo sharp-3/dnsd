@@ -159,9 +159,9 @@ to_uncompressed (const dns_cursor_t *p,
 }
 
 dns_error_t
-dns_name_to_uncompressed_length (const dns_cursor_t *p, const dns_name_ref_t *name, size_t *len)
+dns_name_to_uncompressed_length (const dns_name_ref_t *self, const dns_cursor_t *p, size_t *len)
 {
-    return to_uncompressed (p, name->ptr, name->len, p->cur.len, NULL, 0, len);
+    return to_uncompressed (p, self->ptr, self->len, p->cur.len, NULL, 0, len);
 }
 
 dns_error_t

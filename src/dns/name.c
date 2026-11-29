@@ -28,12 +28,13 @@ dns_name_from_ref (dns_name_t *self, const dns_name_ref_t *value)
     return DNS_NAME_MAX < value->len ? DNS_OK_NAME_TOO_LONG : DNS_OK;
 }
 
-static dns_error_t
-name_length (const dns_cursor_t *p, size_t *size)
+dns_error_t
+dns_name_from_wire (dns_cursor_t *p, dns_name_ref_t *out)
 {
     assert (cursor_is_aligned (&p->cur));
     if (cursor_is_overflow (&p->cur)) return DNS_ERR_NAME_TRUNCATED;
 
+    const uint8_t   *ptr   = cursor_ptr (&p->cur);
     size_t           start = cursor_bytes (&p->cur);
     dns_label_iter_t it;
     dns_label_iter_init (&it, p->cur.buf, p->cur.len, start);
@@ -46,21 +47,9 @@ name_length (const dns_cursor_t *p, size_t *size)
     }
     if (DNS_OK != it.err) return it.err;
 
-    *size = it.pos - start;
-    return DNS_NAME_MAX < *size ? DNS_OK_NAME_TOO_LONG : DNS_OK;
-}
+    size_t      len = it.pos - start;
+    dns_error_t err = DNS_NAME_MAX < len ? DNS_OK_NAME_TOO_LONG : DNS_OK;
 
-dns_error_t
-dns_name_from_wire (dns_cursor_t *p, dns_name_ref_t *out)
-{
-    size_t      len;
-    dns_error_t err = name_length (p, &len);
-    if (!dns_is_ok (err)) return err;
-
-    const uint8_t *ptr   = cursor_ptr (&p->cur);
-    size_t         start = cursor_bytes (&p->cur);
-
-    dns_label_iter_t it;
     dns_label_iter_init (&it, ptr, len, 0);
     while (dns_label_iter_next (&it))
         dns_cursor_mark_label (p, start + it.off);

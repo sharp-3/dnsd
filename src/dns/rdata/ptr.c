@@ -1,9 +1,9 @@
 #include "common.h"
 
 dns_error_t
-dns_rdata_ptr_from_wire (dns_cursor_t *p, size_t len, dns_rdata_ptr_t *out)
+dns_rdata_ptr_from_wire (dns_cursor_t *p, dns_rdata_ptr_t *out)
 {
-    return rdata_name_from_wire (p, len, &out->ptrdname);
+    return rdata_name_from_wire (p, &out->ptrdname);
 }
 
 dns_error_t

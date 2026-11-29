@@ -2,15 +2,14 @@
 #include "packet/cursor.h"
 
 dns_error_t
-dns_rdata_srv_from_wire (dns_cursor_t *p, size_t len, dns_rdata_srv_t *out)
+dns_rdata_srv_from_wire (dns_cursor_t *p, dns_rdata_srv_t *out)
 {
     cursor_t start = p->cur;
 
     dns_rdata_srv_t rd;
-    rd.priority = take_bits (&p->cur, 16);
-    rd.weight   = take_bits (&p->cur, 16);
-    rd.port     = take_bits (&p->cur, 16);
-    (void)len; // checked against RDLENGTH by the record
+    rd.priority     = take_bits (&p->cur, 16);
+    rd.weight       = take_bits (&p->cur, 16);
+    rd.port         = take_bits (&p->cur, 16);
     dns_error_t err = rdata_end (p, &start, dns_name_from_wire (p, &rd.target), DNS_ERR_TRUNCATED);
     if (dns_is_ok (err)) *out = rd;
     return err;

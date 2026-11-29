@@ -27,7 +27,7 @@ dns_record_from_wire (dns_cursor_t *p, dns_record_t *out)
     size_t      msg_len     = p->cur.len;
     dns_rdata_t rdata;
     p->cur.len = rdata_start + rdlength;
-    err        = dns_rdata_from_wire (p, type, class, rdlength, &rdata);
+    err        = dns_rdata_from_wire (p, type, class, &rdata);
     p->cur.len = msg_len;
     if (DNS_ERR_TRUNCATED == err || DNS_ERR_NAME_TRUNCATED == err) err = DNS_ERR_BAD_RDATA;
     if (dns_is_ok (err) && cursor_bytes (&p->cur) - rdata_start != rdlength)

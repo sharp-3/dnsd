@@ -58,8 +58,7 @@ dns_rdata_known (dns_type_t type, dns_class_t class);
 
 // dns_rdata_t <--> uint8_t * (wire format)
 dns_error_t
-dns_rdata_from_wire (
-    dns_cursor_t *p, dns_type_t type, dns_class_t class, size_t len, dns_rdata_t *out);
+dns_rdata_from_wire (dns_cursor_t *p, dns_type_t type, dns_class_t class, dns_rdata_t *out);
 dns_error_t
 dns_rdata_to_wire (
     dns_cursor_t *p, dns_type_t type, dns_class_t class, const dns_rdata_t *rdata, bool compress);

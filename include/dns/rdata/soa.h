@@ -22,7 +22,7 @@ typedef struct
 
 // dns_rdata_soa_t <--> uint8_t * (wire format)
 dns_error_t
-dns_rdata_soa_from_wire (dns_cursor_t *p, size_t len, dns_rdata_soa_t *out);
+dns_rdata_soa_from_wire (dns_cursor_t *p, dns_rdata_soa_t *out);
 dns_error_t
 dns_rdata_soa_to_wire (dns_cursor_t *p, const dns_rdata_soa_t *rdata, bool compress);
 

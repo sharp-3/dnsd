@@ -12,17 +12,13 @@ check_strings (const uint8_t *data, size_t len)
 }
 
 dns_error_t
-dns_rdata_txt_from_wire (dns_cursor_t *p, size_t len, dns_rdata_txt_t *out)
+dns_rdata_txt_from_wire (dns_cursor_t *p, dns_rdata_txt_t *out)
 {
     cursor_t start = p->cur;
 
-    dns_rdata_txt_t rd  = {.data = cursor_ptr (&p->cur), .len = len};
-    size_t          end = cursor_bytes (&p->cur) + len;
-    dns_error_t     err = 0 == len ? DNS_ERR_BAD_RDATA : DNS_OK;
-    while (!cursor_is_overflow (&p->cur) && cursor_bytes (&p->cur) < end)
-        cursor_add (&p->cur, take_bits (&p->cur, 8), 0);
-    if (dns_is_ok (err) && !cursor_is_overflow (&p->cur) && cursor_bytes (&p->cur) != end)
-        err = DNS_ERR_BAD_RDATA;
+    dns_rdata_txt_t rd  = {.data = cursor_ptr (&p->cur), .len = rdata_remaining (p)};
+    dns_error_t     err = check_strings (rd.data, rd.len);
+    cursor_add (&p->cur, rd.len, 0);
     err = rdata_end (p, &start, err, DNS_ERR_TRUNCATED);
     if (dns_is_ok (err)) *out = rd;
     return err;

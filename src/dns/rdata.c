@@ -30,47 +30,46 @@ dns_rdata_known (dns_type_t type, dns_class_t class)
 }
 
 dns_error_t
-dns_rdata_from_wire (
-    dns_cursor_t *p, dns_type_t type, dns_class_t class, size_t len, dns_rdata_t *out)
+dns_rdata_from_wire (dns_cursor_t *p, dns_type_t type, dns_class_t class, dns_rdata_t *out)
 {
-    if (!dns_rdata_known (type, class)) return dns_rdata_unknown_from_wire (p, len, &out->unknown);
+    if (!dns_rdata_known (type, class)) return dns_rdata_unknown_from_wire (p, &out->unknown);
 
     switch (type)
     {
     case DNS_TYPE_A:
-        return dns_rdata_a_from_wire (p, len, &out->a);
+        return dns_rdata_a_from_wire (p, &out->a);
     case DNS_TYPE_AAAA:
-        return dns_rdata_aaaa_from_wire (p, len, &out->aaaa);
+        return dns_rdata_aaaa_from_wire (p, &out->aaaa);
     case DNS_TYPE_NS:
-        return dns_rdata_ns_from_wire (p, len, &out->ns);
+        return dns_rdata_ns_from_wire (p, &out->ns);
     case DNS_TYPE_CNAME:
-        return dns_rdata_cname_from_wire (p, len, &out->cname);
+        return dns_rdata_cname_from_wire (p, &out->cname);
     case DNS_TYPE_PTR:
-        return dns_rdata_ptr_from_wire (p, len, &out->ptr);
+        return dns_rdata_ptr_from_wire (p, &out->ptr);
     case DNS_TYPE_DNAME:
-        return dns_rdata_dname_from_wire (p, len, &out->dname);
+        return dns_rdata_dname_from_wire (p, &out->dname);
     case DNS_TYPE_MX:
-        return dns_rdata_mx_from_wire (p, len, &out->mx);
+        return dns_rdata_mx_from_wire (p, &out->mx);
     case DNS_TYPE_SRV:
-        return dns_rdata_srv_from_wire (p, len, &out->srv);
+        return dns_rdata_srv_from_wire (p, &out->srv);
     case DNS_TYPE_SOA:
-        return dns_rdata_soa_from_wire (p, len, &out->soa);
+        return dns_rdata_soa_from_wire (p, &out->soa);
     case DNS_TYPE_MD:
-        return dns_rdata_md_from_wire (p, len, &out->md);
+        return dns_rdata_md_from_wire (p, &out->md);
     case DNS_TYPE_MF:
-        return dns_rdata_mf_from_wire (p, len, &out->mf);
+        return dns_rdata_mf_from_wire (p, &out->mf);
     case DNS_TYPE_MB:
-        return dns_rdata_mb_from_wire (p, len, &out->mb);
+        return dns_rdata_mb_from_wire (p, &out->mb);
     case DNS_TYPE_MG:
-        return dns_rdata_mg_from_wire (p, len, &out->mg);
+        return dns_rdata_mg_from_wire (p, &out->mg);
     case DNS_TYPE_MR:
-        return dns_rdata_mr_from_wire (p, len, &out->mr);
+        return dns_rdata_mr_from_wire (p, &out->mr);
     case DNS_TYPE_MINFO:
-        return dns_rdata_minfo_from_wire (p, len, &out->minfo);
+        return dns_rdata_minfo_from_wire (p, &out->minfo);
     case DNS_TYPE_TXT:
-        return dns_rdata_txt_from_wire (p, len, &out->txt);
+        return dns_rdata_txt_from_wire (p, &out->txt);
     default:
-        return dns_rdata_unknown_from_wire (p, len, &out->unknown);
+        return dns_rdata_unknown_from_wire (p, &out->unknown);
     }
 }
 

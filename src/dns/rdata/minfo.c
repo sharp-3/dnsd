@@ -2,11 +2,10 @@
 #include "packet/cursor.h"
 
 dns_error_t
-dns_rdata_minfo_from_wire (dns_cursor_t *p, size_t len, dns_rdata_minfo_t *out)
+dns_rdata_minfo_from_wire (dns_cursor_t *p, dns_rdata_minfo_t *out)
 {
     cursor_t start = p->cur;
 
-    (void)len; // checked against RDLENGTH by the record
     dns_rdata_minfo_t rd;
     dns_error_t       err = dns_name_from_wire (p, &rd.rmailbx);
     if (dns_is_ok (err)) err = dns_merge_soft (err, dns_name_from_wire (p, &rd.emailbx));

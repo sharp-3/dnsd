@@ -2,13 +2,12 @@
 #include "packet/cursor.h"
 
 dns_error_t
-dns_rdata_a_from_wire (dns_cursor_t *p, size_t len, dns_rdata_a_t *out)
+dns_rdata_a_from_wire (dns_cursor_t *p, dns_rdata_a_t *out)
 {
     cursor_t start = p->cur;
 
     dns_rdata_a_t rd;
     take_bytes (&p->cur, rd.addr, sizeof rd.addr);
-    (void)len; // checked against RDLENGTH by the record
     dns_error_t err = rdata_end (p, &start, DNS_OK, DNS_ERR_TRUNCATED);
     if (dns_is_ok (err)) *out = rd;
     return err;

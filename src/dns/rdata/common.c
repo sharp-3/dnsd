@@ -9,10 +9,16 @@ rdata_end (dns_cursor_t *p, const cursor_t *start, dns_error_t err, dns_error_t 
     return dns_cursor_rewind_return_error (*start, p, err);
 }
 
-dns_error_t
-rdata_name_from_wire (dns_cursor_t *p, size_t len, dns_name_ref_t *out)
+size_t
+rdata_remaining (const dns_cursor_t *p)
 {
-    (void)len; // checked against RDLENGTH by the record
+    size_t pos = cursor_bytes (&p->cur);
+    return pos < p->cur.len ? p->cur.len - pos : 0;
+}
+
+dns_error_t
+rdata_name_from_wire (dns_cursor_t *p, dns_name_ref_t *out)
+{
     return dns_name_from_wire (p, out);
 }
 

@@ -16,10 +16,12 @@
 // end of reading / writing RDATA
 dns_error_t
 rdata_end (dns_cursor_t *p, const cursor_t *start, dns_error_t err, dns_error_t overflow_err);
+size_t
+rdata_remaining (const dns_cursor_t *p);
 
 // RDATA made of a single name (NS, CNAME, PTR, DNAME)
 dns_error_t
-rdata_name_from_wire (dns_cursor_t *p, size_t len, dns_name_ref_t *out);
+rdata_name_from_wire (dns_cursor_t *p, dns_name_ref_t *out);
 dns_error_t
 rdata_name_to_wire (dns_cursor_t *p, const dns_name_ref_t *name, bool compress);
 

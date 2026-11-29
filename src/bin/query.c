@@ -197,54 +197,52 @@ uncompress_record (const dns_cursor_t *p, dns_record_t *rr)
     dns_record_t    out                         = *rr;
     dns_name_ref_t *names[DNS_RECORD_NAMES_MAX] = {&out.name};
     size_t          n                           = 1;
-    if (dns_rdata_known (rr->type, rr->class))
+    switch (rr->type)
     {
-        switch (rr->type)
-        {
-        case DNS_TYPE_NS:
-            names[n++] = &out.rdata.ns.nsdname;
-            break;
-        case DNS_TYPE_CNAME:
-            names[n++] = &out.rdata.cname.cname;
-            break;
-        case DNS_TYPE_PTR:
-            names[n++] = &out.rdata.ptr.ptrdname;
-            break;
-        case DNS_TYPE_DNAME:
-            names[n++] = &out.rdata.dname.target;
-            break;
-        case DNS_TYPE_MX:
-            names[n++] = &out.rdata.mx.exchange;
-            break;
-        case DNS_TYPE_SRV:
-            names[n++] = &out.rdata.srv.target;
-            break;
-        case DNS_TYPE_SOA:
-            names[n++] = &out.rdata.soa.mname;
-            names[n++] = &out.rdata.soa.rname;
-            break;
-        case DNS_TYPE_MD:
-            names[n++] = &out.rdata.md.madname;
-            break;
-        case DNS_TYPE_MF:
-            names[n++] = &out.rdata.mf.madname;
-            break;
-        case DNS_TYPE_MB:
-            names[n++] = &out.rdata.mb.madname;
-            break;
-        case DNS_TYPE_MG:
-            names[n++] = &out.rdata.mg.mgmname;
-            break;
-        case DNS_TYPE_MR:
-            names[n++] = &out.rdata.mr.newname;
-            break;
-        case DNS_TYPE_MINFO:
-            names[n++] = &out.rdata.minfo.rmailbx;
-            names[n++] = &out.rdata.minfo.emailbx;
-            break;
-        default: // no domain names
-            break;
-        }
+    case DNS_TYPE_NS:
+        names[n++] = &out.rdata.ns.nsdname;
+        break;
+    case DNS_TYPE_CNAME:
+        names[n++] = &out.rdata.cname.cname;
+        break;
+    case DNS_TYPE_PTR:
+        names[n++] = &out.rdata.ptr.ptrdname;
+        break;
+    case DNS_TYPE_DNAME:
+        names[n++] = &out.rdata.dname.target;
+        break;
+    case DNS_TYPE_MX:
+        names[n++] = &out.rdata.mx.exchange;
+        break;
+    case DNS_TYPE_SRV:
+        if (DNS_CLASS_IN != rr->class) break;
+        names[n++] = &out.rdata.srv.target;
+        break;
+    case DNS_TYPE_SOA:
+        names[n++] = &out.rdata.soa.mname;
+        names[n++] = &out.rdata.soa.rname;
+        break;
+    case DNS_TYPE_MD:
+        names[n++] = &out.rdata.md.madname;
+        break;
+    case DNS_TYPE_MF:
+        names[n++] = &out.rdata.mf.madname;
+        break;
+    case DNS_TYPE_MB:
+        names[n++] = &out.rdata.mb.madname;
+        break;
+    case DNS_TYPE_MG:
+        names[n++] = &out.rdata.mg.mgmname;
+        break;
+    case DNS_TYPE_MR:
+        names[n++] = &out.rdata.mr.newname;
+        break;
+    case DNS_TYPE_MINFO:
+        names[n++] = &out.rdata.minfo.rmailbx;
+        names[n++] = &out.rdata.minfo.emailbx;
+        break;
+    default: // no domain names (A and AAAA, TXT, unknown RDATA)
+        break;
     }
 
     dns_error_t err = DNS_OK;

@@ -1,44 +1,16 @@
 #include "dns/rdata.h"
 #include "rdata/common.h"
 
-bool
-dns_rdata_known (dns_type_t type, dns_class_t class)
-{
-    switch (type)
-    {
-    case DNS_TYPE_A:
-    case DNS_TYPE_AAAA:
-    case DNS_TYPE_SRV:
-        return DNS_CLASS_IN == class;
-    case DNS_TYPE_NS:
-    case DNS_TYPE_CNAME:
-    case DNS_TYPE_PTR:
-    case DNS_TYPE_DNAME:
-    case DNS_TYPE_MX:
-    case DNS_TYPE_SOA:
-    case DNS_TYPE_MD:
-    case DNS_TYPE_MF:
-    case DNS_TYPE_MB:
-    case DNS_TYPE_MG:
-    case DNS_TYPE_MR:
-    case DNS_TYPE_MINFO:
-    case DNS_TYPE_TXT:
-        return true;
-    default:
-        return false;
-    }
-}
-
 dns_error_t
 dns_rdata_from_wire (dns_cursor_t *p, dns_type_t type, dns_class_t class, dns_rdata_t *out)
 {
-    if (!dns_rdata_known (type, class)) return dns_rdata_unknown_from_wire (p, &out->unknown);
-
     switch (type)
     {
     case DNS_TYPE_A:
+        if (DNS_CLASS_IN != class) break;
         return dns_rdata_a_from_wire (p, &out->a);
     case DNS_TYPE_AAAA:
+        if (DNS_CLASS_IN != class) break;
         return dns_rdata_aaaa_from_wire (p, &out->aaaa);
     case DNS_TYPE_NS:
         return dns_rdata_ns_from_wire (p, &out->ns);
@@ -51,6 +23,7 @@ dns_rdata_from_wire (dns_cursor_t *p, dns_type_t type, dns_class_t class, dns_rd
     case DNS_TYPE_MX:
         return dns_rdata_mx_from_wire (p, &out->mx);
     case DNS_TYPE_SRV:
+        if (DNS_CLASS_IN != class) break;
         return dns_rdata_srv_from_wire (p, &out->srv);
     case DNS_TYPE_SOA:
         return dns_rdata_soa_from_wire (p, &out->soa);
@@ -69,22 +42,22 @@ dns_rdata_from_wire (dns_cursor_t *p, dns_type_t type, dns_class_t class, dns_rd
     case DNS_TYPE_TXT:
         return dns_rdata_txt_from_wire (p, &out->txt);
     default:
-        return dns_rdata_unknown_from_wire (p, &out->unknown);
+        break;
     }
+    return dns_rdata_unknown_from_wire (p, &out->unknown);
 }
 
 dns_error_t
 dns_rdata_to_wire (
     dns_cursor_t *p, dns_type_t type, dns_class_t class, const dns_rdata_t *rd, bool compress)
 {
-    if (!dns_rdata_known (type, class))
-        return dns_rdata_unknown_to_wire (p, &rd->unknown, compress);
-
     switch (type)
     {
     case DNS_TYPE_A:
+        if (DNS_CLASS_IN != class) break;
         return dns_rdata_a_to_wire (p, &rd->a, compress);
     case DNS_TYPE_AAAA:
+        if (DNS_CLASS_IN != class) break;
         return dns_rdata_aaaa_to_wire (p, &rd->aaaa, compress);
     case DNS_TYPE_NS:
         return dns_rdata_ns_to_wire (p, &rd->ns, compress);
@@ -97,6 +70,7 @@ dns_rdata_to_wire (
     case DNS_TYPE_MX:
         return dns_rdata_mx_to_wire (p, &rd->mx, compress);
     case DNS_TYPE_SRV:
+        if (DNS_CLASS_IN != class) break;
         return dns_rdata_srv_to_wire (p, &rd->srv, compress);
     case DNS_TYPE_SOA:
         return dns_rdata_soa_to_wire (p, &rd->soa, compress);
@@ -115,20 +89,21 @@ dns_rdata_to_wire (
     case DNS_TYPE_TXT:
         return dns_rdata_txt_to_wire (p, &rd->txt, compress);
     default:
-        return dns_rdata_unknown_to_wire (p, &rd->unknown, compress);
+        break;
     }
+    return dns_rdata_unknown_to_wire (p, &rd->unknown, compress);
 }
 
 GString *
 dns_rdata_debug (const dns_rdata_t *self, dns_type_t type, dns_class_t class, GString *gs)
 {
-    if (!dns_rdata_known (type, class)) return dns_rdata_unknown_debug (&self->unknown, gs);
-
     switch (type)
     {
     case DNS_TYPE_A:
+        if (DNS_CLASS_IN != class) break;
         return dns_rdata_a_debug (&self->a, gs);
     case DNS_TYPE_AAAA:
+        if (DNS_CLASS_IN != class) break;
         return dns_rdata_aaaa_debug (&self->aaaa, gs);
     case DNS_TYPE_NS:
         return dns_rdata_ns_debug (&self->ns, gs);
@@ -141,6 +116,7 @@ dns_rdata_debug (const dns_rdata_t *self, dns_type_t type, dns_class_t class, GS
     case DNS_TYPE_MX:
         return dns_rdata_mx_debug (&self->mx, gs);
     case DNS_TYPE_SRV:
+        if (DNS_CLASS_IN != class) break;
         return dns_rdata_srv_debug (&self->srv, gs);
     case DNS_TYPE_SOA:
         return dns_rdata_soa_debug (&self->soa, gs);
@@ -159,6 +135,7 @@ dns_rdata_debug (const dns_rdata_t *self, dns_type_t type, dns_class_t class, GS
     case DNS_TYPE_TXT:
         return dns_rdata_txt_debug (&self->txt, gs);
     default:
-        return dns_rdata_unknown_debug (&self->unknown, gs);
+        break;
     }
+    return dns_rdata_unknown_debug (&self->unknown, gs);
 }

@@ -52,10 +52,6 @@ typedef union
     dns_rdata_unknown_t unknown;
 } dns_rdata_t;
 
-// type / class
-bool
-dns_rdata_known (dns_type_t type, dns_class_t class);
-
 // dns_rdata_t <--> uint8_t * (wire format)
 dns_error_t
 dns_rdata_from_wire (dns_cursor_t *p, dns_type_t type, dns_class_t class, dns_rdata_t *out);

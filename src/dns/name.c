@@ -210,18 +210,6 @@ dns_name_check_uncompressed (const dns_name_ref_t *name)
     return DNS_NAME_MAX < name->len ? DNS_OK_NAME_TOO_LONG : DNS_OK;
 }
 
-static void
-mark_written (dns_cursor_t *p, size_t n)
-{
-    size_t           start = cursor_bytes (&p->cur);
-    dns_label_iter_t it;
-    dns_label_iter_init (&it, cursor_ptr (&p->cur), n, 0);
-    while (dns_label_iter_next (&it) && DNS_LABEL_TYPE_NORMAL == dns_label_type (it.label) &&
-           0 != it.label[0])
-        dns_cursor_mark_label (p, start + it.off);
-    cursor_add (&p->cur, n, 0);
-}
-
 dns_error_t
 dns_name_to_wire (dns_cursor_t *p, const dns_name_ref_t *name, bool compress)
 {
@@ -253,7 +241,13 @@ dns_name_to_wire (dns_cursor_t *p, const dns_name_ref_t *name, bool compress)
     if (!cursor_fits (&p->cur, n, 0)) return DNS_ERR_NO_SPACE;
     memmove (cursor_ptr (&p->cur), name->ptr, i);
     if (found) dns_label_pointer_write (cursor_ptr (&p->cur) + i, target);
-    mark_written (p, n);
+
+    dns_label_iter_t it;
+    dns_label_iter_init (&it, cursor_ptr (&p->cur), n, 0);
+    while (dns_label_iter_next (&it) && DNS_LABEL_TYPE_NORMAL == dns_label_type (it.label) &&
+           0 != it.label[0])
+        dns_cursor_mark_label (p, start + it.off);
+    cursor_add (&p->cur, n, 0);
     return err;
 }
 

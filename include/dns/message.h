@@ -26,4 +26,8 @@ dns_message_body_from_wire (dns_cursor_t *p, dns_message_t *msg);
 void
 dns_message_free (dns_message_t *msg);
 
+// debug
+GString *
+dns_message_debug (const dns_message_t *self, GString *gs);
+
 #endif

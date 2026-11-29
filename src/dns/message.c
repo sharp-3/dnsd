@@ -95,3 +95,43 @@ dns_message_free (dns_message_t *msg)
     msg->authority  = NULL;
     msg->additional = NULL;
 }
+
+GString *
+dns_message_debug (const dns_message_t *self, GString *gs)
+{
+    const dns_header_t *h = &self->header;
+    dns_header_debug (h, gs);
+
+    // a section that was not read (NULL) is not shown
+    if (NULL != self->question && 0 < h->qdcount)
+    {
+        g_string_append (gs, "\n;; QUESTION SECTION:");
+        for (unsigned i = 0; i < h->qdcount; i++)
+        {
+            g_string_append_c (gs, '\n');
+            dns_question_debug (&self->question[i], gs);
+        }
+    }
+
+    const struct
+    {
+        const char         *title;
+        unsigned            count;
+        const dns_record_t *records;
+    } sections[] = {
+        {"ANSWER", h->ancount, self->answer},
+        {"AUTHORITY", h->nscount, self->authority},
+        {"ADDITIONAL", h->arcount, self->additional},
+    };
+    for (size_t s = 0; s < sizeof sections / sizeof sections[0]; s++)
+    {
+        if (NULL == sections[s].records || 0 == sections[s].count) continue;
+        g_string_append_printf (gs, "\n;; %s SECTION:", sections[s].title);
+        for (unsigned i = 0; i < sections[s].count; i++)
+        {
+            g_string_append_c (gs, '\n');
+            dns_record_debug (&sections[s].records[i], gs);
+        }
+    }
+    return gs;
+}

@@ -10,13 +10,13 @@ dns_error_str (dns_error_t err)
     case DNS_ERR_TRUNCATED:
         return "message truncated";
     case DNS_OK_NAME_TOO_LONG:
-        return "name too long";
+        return "warning: name longer than 255 octets";
     case DNS_ERR_NAME_BAD_POINTER:
         return "bad compression pointer";
     case DNS_ERR_NAME_RESERVED_LABEL:
         return "reserved label type";
     case DNS_ERR_BAD_RDATA:
-        return "RDLENGTH invalid for TYPE/CLASS";
+        return "malformed RDATA for TYPE/CLASS";
     case DNS_ERR_NOMEM:
         return "out of memory";
     case DNS_ERR_NAME_LABEL_TOO_LONG:
@@ -40,7 +40,7 @@ dns_error_str (dns_error_t err)
     case DNS_ERR_BAD_ARCOUNT:
         return "bad ARCOUNT";
     case DNS_ERR_NAME_TOO_LONG:
-        return "name too long";
+        return "name longer than 255 octets";
     case DNS_ERR_TRAILING_DATA:
         return "trailing data after message";
     case DNS_ERR_NAME_TRUNCATED:

@@ -34,8 +34,9 @@ dns_header_from_wire (dns_cursor_t *p, dns_header_t *out)
 }
 
 dns_error_t
-dns_header_to_wire (dns_cursor_t *p, const dns_header_t *hdr)
+dns_header_to_wire (dns_cursor_t *p, const dns_header_t *hdr, bool compress)
 {
+    (void)compress;
     assert (hdr->opcode <= DNS_OPCODE_MAX);
     assert (hdr->rcode <= DNS_RCODE_MAX);
     cursor_t start = p->cur;

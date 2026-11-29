@@ -389,7 +389,7 @@ main (int argc, char **argv)
     uint8_t             query[UDP_MAX];
     static dns_cursor_t writer;
     dns_cursor_init (&writer, query, sizeof query);
-    err = dns_header_to_wire (&writer, &hdr);
+    err = dns_header_to_wire (&writer, &hdr, false);
     if (DNS_OK == err) err = dns_question_to_wire (&writer, &q, true);
     size_t qlen = cursor_bytes (&writer.cur);
     if (!dns_is_ok (err))

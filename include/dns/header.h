@@ -36,7 +36,7 @@ typedef struct
 dns_error_t
 dns_header_from_wire (dns_cursor_t *p, dns_header_t *out);
 dns_error_t
-dns_header_to_wire (dns_cursor_t *p, const dns_header_t *hdr);
+dns_header_to_wire (dns_cursor_t *p, const dns_header_t *hdr, bool compress);
 
 // debug
 GString *

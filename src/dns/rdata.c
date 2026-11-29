@@ -8,13 +8,13 @@ dns_rdata_known (dns_type_t type, dns_class_t class)
     {
     case DNS_TYPE_A:
     case DNS_TYPE_AAAA:
+    case DNS_TYPE_SRV:
         return DNS_CLASS_IN == class;
     case DNS_TYPE_NS:
     case DNS_TYPE_CNAME:
     case DNS_TYPE_PTR:
     case DNS_TYPE_DNAME:
     case DNS_TYPE_MX:
-    case DNS_TYPE_SRV:
     case DNS_TYPE_SOA:
     case DNS_TYPE_MD:
     case DNS_TYPE_MF:

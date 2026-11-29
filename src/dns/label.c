@@ -71,6 +71,24 @@ dns_label_to_string (const uint8_t *self, GString *gs)
     return DNS_OK;
 }
 
+GString *
+dns_label_debug (const uint8_t *self, GString *gs)
+{
+    switch (dns_label_type (self))
+    {
+    case DNS_LABEL_TYPE_NORMAL:
+        dns_label_to_string (self, gs);
+        break;
+    case DNS_LABEL_TYPE_POINTER:
+        g_string_append_printf (gs, "[pointer 0x%04X]", (unsigned)dns_label_pointer_target (self));
+        break;
+    default:
+        g_string_append_printf (gs, "[reserved 0x%02X]", (unsigned)self[0]);
+        break;
+    }
+    return gs;
+}
+
 static bool
 parse_decimal_escape (const char *p, uint8_t *out)
 {

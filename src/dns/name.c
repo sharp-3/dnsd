@@ -251,26 +251,19 @@ dns_name_to_wire (dns_cursor_t *p, const dns_name_ref_t *name, bool compress)
     return err;
 }
 
-static void
-append_labels (const dns_name_ref_t *self, const uint8_t *stop, GString *gs)
-{
-    dns_label_iter_t it;
-    dns_label_iter_init (&it, self->ptr, self->len, 0);
-    while (dns_label_iter_next (&it) && it.label != stop)
-    {
-        if (0 == it.label[0] && 0 != it.off) break;
-        dns_label_to_string (it.label, gs);
-        g_string_append_c (gs, '.');
-    }
-}
-
 dns_error_t
 dns_name_to_string (const dns_name_ref_t *self, GString *gs)
 {
     dns_error_t err = dns_name_check_uncompressed (self);
     if (!dns_is_ok (err)) return err;
 
-    append_labels (self, NULL, gs);
+    dns_label_iter_t it;
+    dns_label_iter_init (&it, self->ptr, self->len, 0);
+    while (dns_label_iter_next (&it) && (0 != it.label[0] || 0 == it.off))
+    {
+        dns_label_to_string (it.label, gs);
+        g_string_append_c (gs, '.');
+    }
     return err;
 }
 
@@ -279,15 +272,10 @@ dns_name_debug (const dns_name_ref_t *self, GString *gs)
 {
     dns_label_iter_t it;
     dns_label_iter_init (&it, self->ptr, self->len, 0);
-    while (dns_label_iter_next (&it) && DNS_LABEL_TYPE_NORMAL == dns_label_type (it.label))
-        ;
-    if (DNS_OK != it.err || DNS_LABEL_TYPE_POINTER != dns_label_type (it.label))
+    while (dns_label_iter_next (&it) && (0 != it.label[0] || 0 == it.off))
     {
-        dns_name_to_string (self, gs);
-        return gs;
+        dns_label_debug (it.label, gs);
+        if (DNS_LABEL_TYPE_NORMAL == dns_label_type (it.label)) g_string_append_c (gs, '.');
     }
-
-    append_labels (self, it.label, gs);
-    g_string_append_printf (gs, "[pointer 0x%04X]", (unsigned)dns_label_pointer_target (it.label));
     return gs;
 }

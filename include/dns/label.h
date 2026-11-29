@@ -38,6 +38,10 @@ dns_label_from_string (uint8_t *self, const char *str);
 dns_error_t
 dns_label_to_string (const uint8_t *self, GString *gs);
 
+// debug
+GString *
+dns_label_debug (const uint8_t *self, GString *gs);
+
 typedef struct
 {
     const uint8_t *buf;

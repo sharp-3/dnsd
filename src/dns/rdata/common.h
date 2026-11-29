@@ -25,42 +25,4 @@ rdata_name_from_wire (dns_cursor_t *p, dns_name_ref_t *out);
 dns_error_t
 rdata_name_to_wire (dns_cursor_t *p, const dns_name_ref_t *name, bool compress);
 
-// debug: append to gs
-void
-rdata_name_debug (const dns_name_ref_t *self, GString *gs);
-void
-rdata_a_debug (const dns_rdata_a_t *self, GString *gs);
-void
-rdata_aaaa_debug (const dns_rdata_aaaa_t *self, GString *gs);
-void
-rdata_ns_debug (const dns_rdata_ns_t *self, GString *gs);
-void
-rdata_cname_debug (const dns_rdata_cname_t *self, GString *gs);
-void
-rdata_ptr_debug (const dns_rdata_ptr_t *self, GString *gs);
-void
-rdata_dname_debug (const dns_rdata_dname_t *self, GString *gs);
-void
-rdata_mx_debug (const dns_rdata_mx_t *self, GString *gs);
-void
-rdata_srv_debug (const dns_rdata_srv_t *self, GString *gs);
-void
-rdata_soa_debug (const dns_rdata_soa_t *self, GString *gs);
-void
-rdata_md_debug (const dns_rdata_md_t *self, GString *gs);
-void
-rdata_mf_debug (const dns_rdata_mf_t *self, GString *gs);
-void
-rdata_mb_debug (const dns_rdata_mb_t *self, GString *gs);
-void
-rdata_mg_debug (const dns_rdata_mg_t *self, GString *gs);
-void
-rdata_mr_debug (const dns_rdata_mr_t *self, GString *gs);
-void
-rdata_minfo_debug (const dns_rdata_minfo_t *self, GString *gs);
-void
-rdata_txt_debug (const dns_rdata_txt_t *self, GString *gs);
-void
-rdata_unknown_debug (const dns_rdata_unknown_t *self, GString *gs);
-
 #endif

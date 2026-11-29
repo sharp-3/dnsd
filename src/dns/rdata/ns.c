@@ -12,8 +12,8 @@ dns_rdata_ns_to_wire (dns_cursor_t *p, const dns_rdata_ns_t *rd, bool compress)
     return rdata_name_to_wire (p, &rd->nsdname, compress);
 }
 
-void
-rdata_ns_debug (const dns_rdata_ns_t *self, GString *gs)
+GString *
+dns_rdata_ns_debug (const dns_rdata_ns_t *self, GString *gs)
 {
-    rdata_name_debug (&self->nsdname, gs);
+    return dns_name_debug (&self->nsdname, gs);
 }

@@ -12,8 +12,8 @@ dns_rdata_cname_to_wire (dns_cursor_t *p, const dns_rdata_cname_t *rd, bool comp
     return rdata_name_to_wire (p, &rd->cname, compress);
 }
 
-void
-rdata_cname_debug (const dns_rdata_cname_t *self, GString *gs)
+GString *
+dns_rdata_cname_debug (const dns_rdata_cname_t *self, GString *gs)
 {
-    rdata_name_debug (&self->cname, gs);
+    return dns_name_debug (&self->cname, gs);
 }

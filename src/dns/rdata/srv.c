@@ -26,10 +26,11 @@ dns_rdata_srv_to_wire (dns_cursor_t *p, const dns_rdata_srv_t *rd, bool compress
     return rdata_end (p, &start, dns_name_to_wire (p, &rd->target, false), DNS_ERR_NO_SPACE);
 }
 
-void
-rdata_srv_debug (const dns_rdata_srv_t *self, GString *gs)
+GString *
+dns_rdata_srv_debug (const dns_rdata_srv_t *self, GString *gs)
 {
     g_string_append_printf (
         gs, "%u %u %u ", (unsigned)self->priority, (unsigned)self->weight, (unsigned)self->port);
     dns_name_debug (&self->target, gs);
+    return gs;
 }

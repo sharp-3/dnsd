@@ -34,8 +34,8 @@ dns_rdata_txt_to_wire (dns_cursor_t *p, const dns_rdata_txt_t *rd, bool compress
     return rdata_end (p, &start, err, DNS_ERR_NO_SPACE);
 }
 
-void
-rdata_txt_debug (const dns_rdata_txt_t *self, GString *gs)
+GString *
+dns_rdata_txt_debug (const dns_rdata_txt_t *self, GString *gs)
 {
     const uint8_t *d = self->data;
     for (size_t pos = 0; pos < self->len; pos += 1 + d[pos])
@@ -54,4 +54,5 @@ rdata_txt_debug (const dns_rdata_txt_t *self, GString *gs)
         g_string_append_c (gs, '"');
         if (self->len < end) g_string_append (gs, " [truncated]");
     }
+    return gs;
 }

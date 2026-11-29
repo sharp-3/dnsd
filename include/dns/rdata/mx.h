@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <glib.h>
+
 #include "dns/cursor.h"
 #include "dns/error.h"
 #include "dns/name.h"
@@ -20,5 +22,9 @@ dns_error_t
 dns_rdata_mx_from_wire (dns_cursor_t *p, dns_rdata_mx_t *out);
 dns_error_t
 dns_rdata_mx_to_wire (dns_cursor_t *p, const dns_rdata_mx_t *rdata, bool compress);
+
+// debug
+GString *
+dns_rdata_mx_debug (const dns_rdata_mx_t *self, GString *gs);
 
 #endif

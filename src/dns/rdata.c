@@ -122,65 +122,43 @@ dns_rdata_to_wire (
 GString *
 dns_rdata_debug (const dns_rdata_t *self, dns_type_t type, dns_class_t class, GString *gs)
 {
-    if (!dns_rdata_known (type, class))
-    {
-        rdata_unknown_debug (&self->unknown, gs);
-        return gs;
-    }
+    if (!dns_rdata_known (type, class)) return dns_rdata_unknown_debug (&self->unknown, gs);
 
     switch (type)
     {
     case DNS_TYPE_A:
-        rdata_a_debug (&self->a, gs);
-        break;
+        return dns_rdata_a_debug (&self->a, gs);
     case DNS_TYPE_AAAA:
-        rdata_aaaa_debug (&self->aaaa, gs);
-        break;
+        return dns_rdata_aaaa_debug (&self->aaaa, gs);
     case DNS_TYPE_NS:
-        rdata_ns_debug (&self->ns, gs);
-        break;
+        return dns_rdata_ns_debug (&self->ns, gs);
     case DNS_TYPE_CNAME:
-        rdata_cname_debug (&self->cname, gs);
-        break;
+        return dns_rdata_cname_debug (&self->cname, gs);
     case DNS_TYPE_PTR:
-        rdata_ptr_debug (&self->ptr, gs);
-        break;
+        return dns_rdata_ptr_debug (&self->ptr, gs);
     case DNS_TYPE_DNAME:
-        rdata_dname_debug (&self->dname, gs);
-        break;
+        return dns_rdata_dname_debug (&self->dname, gs);
     case DNS_TYPE_MX:
-        rdata_mx_debug (&self->mx, gs);
-        break;
+        return dns_rdata_mx_debug (&self->mx, gs);
     case DNS_TYPE_SRV:
-        rdata_srv_debug (&self->srv, gs);
-        break;
+        return dns_rdata_srv_debug (&self->srv, gs);
     case DNS_TYPE_SOA:
-        rdata_soa_debug (&self->soa, gs);
-        break;
+        return dns_rdata_soa_debug (&self->soa, gs);
     case DNS_TYPE_MD:
-        rdata_md_debug (&self->md, gs);
-        break;
+        return dns_rdata_md_debug (&self->md, gs);
     case DNS_TYPE_MF:
-        rdata_mf_debug (&self->mf, gs);
-        break;
+        return dns_rdata_mf_debug (&self->mf, gs);
     case DNS_TYPE_MB:
-        rdata_mb_debug (&self->mb, gs);
-        break;
+        return dns_rdata_mb_debug (&self->mb, gs);
     case DNS_TYPE_MG:
-        rdata_mg_debug (&self->mg, gs);
-        break;
+        return dns_rdata_mg_debug (&self->mg, gs);
     case DNS_TYPE_MR:
-        rdata_mr_debug (&self->mr, gs);
-        break;
+        return dns_rdata_mr_debug (&self->mr, gs);
     case DNS_TYPE_MINFO:
-        rdata_minfo_debug (&self->minfo, gs);
-        break;
+        return dns_rdata_minfo_debug (&self->minfo, gs);
     case DNS_TYPE_TXT:
-        rdata_txt_debug (&self->txt, gs);
-        break;
+        return dns_rdata_txt_debug (&self->txt, gs);
     default:
-        rdata_unknown_debug (&self->unknown, gs);
-        break;
+        return dns_rdata_unknown_debug (&self->unknown, gs);
     }
-    return gs;
 }

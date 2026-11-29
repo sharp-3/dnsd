@@ -33,8 +33,8 @@ dns_rdata_soa_to_wire (dns_cursor_t *p, const dns_rdata_soa_t *rd, bool compress
     return rdata_end (p, &start, err, DNS_ERR_NO_SPACE);
 }
 
-void
-rdata_soa_debug (const dns_rdata_soa_t *self, GString *gs)
+GString *
+dns_rdata_soa_debug (const dns_rdata_soa_t *self, GString *gs)
 {
     dns_name_debug (&self->mname, gs);
     g_string_append_c (gs, ' ');
@@ -46,4 +46,5 @@ rdata_soa_debug (const dns_rdata_soa_t *self, GString *gs)
                             (unsigned long)self->retry,
                             (unsigned long)self->expire,
                             (unsigned long)self->minimum);
+    return gs;
 }

@@ -28,9 +28,3 @@ rdata_name_to_wire (dns_cursor_t *p, const dns_name_ref_t *name, bool compress)
     cursor_t start = p->cur;
     return rdata_end (p, &start, dns_name_to_wire (p, name, compress), DNS_ERR_NO_SPACE);
 }
-
-void
-rdata_name_debug (const dns_name_ref_t *self, GString *gs)
-{
-    dns_name_debug (self, gs);
-}

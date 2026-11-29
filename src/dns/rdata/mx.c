@@ -22,9 +22,10 @@ dns_rdata_mx_to_wire (dns_cursor_t *p, const dns_rdata_mx_t *rd, bool compress)
     return rdata_end (p, &start, dns_name_to_wire (p, &rd->exchange, compress), DNS_ERR_NO_SPACE);
 }
 
-void
-rdata_mx_debug (const dns_rdata_mx_t *self, GString *gs)
+GString *
+dns_rdata_mx_debug (const dns_rdata_mx_t *self, GString *gs)
 {
     g_string_append_printf (gs, "%u ", (unsigned)self->preference);
     dns_name_debug (&self->exchange, gs);
+    return gs;
 }

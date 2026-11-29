@@ -22,9 +22,10 @@ dns_rdata_a_to_wire (dns_cursor_t *p, const dns_rdata_a_t *rd, bool compress)
     return rdata_end (p, &start, DNS_OK, DNS_ERR_NO_SPACE);
 }
 
-void
-rdata_a_debug (const dns_rdata_a_t *self, GString *gs)
+GString *
+dns_rdata_a_debug (const dns_rdata_a_t *self, GString *gs)
 {
     const uint8_t *a = self->addr;
     g_string_append_printf (gs, "%u.%u.%u.%u", a[0], a[1], a[2], a[3]);
+    return gs;
 }

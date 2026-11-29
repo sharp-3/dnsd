@@ -23,10 +23,11 @@ dns_rdata_minfo_to_wire (dns_cursor_t *p, const dns_rdata_minfo_t *rd, bool comp
     return rdata_end (p, &start, err, DNS_ERR_NO_SPACE);
 }
 
-void
-rdata_minfo_debug (const dns_rdata_minfo_t *self, GString *gs)
+GString *
+dns_rdata_minfo_debug (const dns_rdata_minfo_t *self, GString *gs)
 {
     dns_name_debug (&self->rmailbx, gs);
     g_string_append_c (gs, ' ');
     dns_name_debug (&self->emailbx, gs);
+    return gs;
 }

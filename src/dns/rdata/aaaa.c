@@ -26,15 +26,12 @@ dns_rdata_aaaa_to_wire (dns_cursor_t *p, const dns_rdata_aaaa_t *rd, bool compre
     return rdata_end (p, &start, DNS_OK, DNS_ERR_NO_SPACE);
 }
 
-void
-rdata_aaaa_debug (const dns_rdata_aaaa_t *self, GString *gs)
+GString *
+dns_rdata_aaaa_debug (const dns_rdata_aaaa_t *self, GString *gs)
 {
     char addr[INET6_ADDRSTRLEN];
     if (NULL == inet_ntop (AF_INET6, self->addr, addr, sizeof addr))
-    {
-        rdata_unknown_debug (&(dns_rdata_unknown_t){.data = self->addr, .len = sizeof self->addr},
-                             gs);
-        return;
-    }
-    g_string_append (gs, addr);
+        return dns_rdata_unknown_debug (
+            &(dns_rdata_unknown_t){.data = self->addr, .len = sizeof self->addr}, gs);
+    return g_string_append (gs, addr);
 }

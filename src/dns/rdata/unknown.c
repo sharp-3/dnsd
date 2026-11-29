@@ -24,11 +24,12 @@ dns_rdata_unknown_to_wire (dns_cursor_t *p, const dns_rdata_unknown_t *rd, bool 
     return rdata_end (p, &start, DNS_OK, DNS_ERR_NO_SPACE);
 }
 
-void
-rdata_unknown_debug (const dns_rdata_unknown_t *self, GString *gs)
+GString *
+dns_rdata_unknown_debug (const dns_rdata_unknown_t *self, GString *gs)
 {
     g_string_append_printf (gs, "\\# %zu", self->len);
     if (0 < self->len) g_string_append_c (gs, ' ');
     for (size_t i = 0; i < self->len; i++)
         g_string_append_printf (gs, "%02x", self->data[i]);
+    return gs;
 }

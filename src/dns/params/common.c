@@ -16,28 +16,29 @@ params_to_string (const params_table_t *t, uint32_t value, GString *gs)
     g_string_append_printf (gs, "%s%lu", t->prefix, (unsigned long)value);
 }
 
-static bool
-generic_from_string (const params_table_t *t, const char *str, uint32_t *out)
+static dns_error_t
+generic_from_string (uint32_t *self, const char *str, const params_table_t *t)
 {
     size_t prefix_len = strlen (t->prefix);
-    if (0 != strncmp (str, t->prefix, prefix_len)) return false;
+    if (0 != strncmp (str, t->prefix, prefix_len)) return DNS_ERR_BAD_TEXT;
 
     guint64 value;
-    if (!g_ascii_string_to_unsigned (str + prefix_len, 10, 0, t->max, &value, NULL)) return false;
-    *out = (uint32_t)value;
-    return true;
+    if (!g_ascii_string_to_unsigned (str + prefix_len, 10, 0, t->max, &value, NULL))
+        return DNS_ERR_BAD_TEXT;
+    *self = (uint32_t)value;
+    return DNS_OK;
 }
 
-bool
-params_from_string (const params_table_t *t, const char *str, uint32_t *out)
+dns_error_t
+params_from_string (uint32_t *self, const char *str, const params_table_t *t)
 {
     for (size_t i = 0; i < t->count; i++)
     {
         if (0 == strcmp (str, t->names[i].name))
         {
-            *out = t->names[i].value;
-            return true;
+            *self = t->names[i].value;
+            return DNS_OK;
         }
     }
-    return generic_from_string (t, str, out);
+    return generic_from_string (self, str, t);
 }

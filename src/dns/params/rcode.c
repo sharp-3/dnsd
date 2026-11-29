@@ -21,8 +21,9 @@ static const params_table_t table = PARAMS_TABLE (names, "RCODE", DNS_RCODE_MAX)
 dns_error_t
 dns_rcode_from_string (dns_rcode_t *self, const char *str)
 {
-    uint32_t value;
-    if (!params_from_string (&table, str, &value)) return DNS_ERR_BAD_TEXT;
+    uint32_t    value;
+    dns_error_t err = params_from_string (&value, str, &table);
+    if (DNS_OK != err) return err;
     *self = (dns_rcode_t)value;
     return DNS_OK;
 }

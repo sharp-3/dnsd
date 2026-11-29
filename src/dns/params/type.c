@@ -50,8 +50,9 @@ dns_type_is_data (dns_type_t type)
 dns_error_t
 dns_type_from_string (dns_type_t *self, const char *str)
 {
-    uint32_t value;
-    if (!params_from_string (&table, str, &value)) return DNS_ERR_BAD_TEXT;
+    uint32_t    value;
+    dns_error_t err = params_from_string (&value, str, &table);
+    if (DNS_OK != err) return err;
     *self = (dns_type_t)value;
     return DNS_OK;
 }

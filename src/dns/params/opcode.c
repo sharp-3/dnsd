@@ -15,8 +15,9 @@ static const params_table_t table = PARAMS_TABLE (names, "OPCODE", DNS_OPCODE_MA
 dns_error_t
 dns_opcode_from_string (dns_opcode_t *self, const char *str)
 {
-    uint32_t value;
-    if (!params_from_string (&table, str, &value)) return DNS_ERR_BAD_TEXT;
+    uint32_t    value;
+    dns_error_t err = params_from_string (&value, str, &table);
+    if (DNS_OK != err) return err;
     *self = (dns_opcode_t)value;
     return DNS_OK;
 }

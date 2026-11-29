@@ -6,6 +6,8 @@
 
 #include <glib.h>
 
+#include "dns/error.h"
+
 typedef struct
 {
     uint32_t    value;
@@ -27,8 +29,8 @@ typedef struct
      .max    = (max_)}
 
 // params_table_t lookup (value <-- char * (string))
-bool
-params_from_string (const params_table_t *t, const char *str, uint32_t *out);
+dns_error_t
+params_from_string (uint32_t *self, const char *str, const params_table_t *t);
 
 // value --> text (mnemonic, or else the generic form), appended to gs
 void

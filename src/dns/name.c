@@ -262,7 +262,7 @@ dns_name_to_wire (dns_cursor_t *p, const dns_name_ref_t *name, bool compress)
 
     size_t n = found ? i + DNS_LABEL_POINTER_SIZE : i;
     if (!cursor_fits (&p->cur, n, 0)) return DNS_ERR_NO_SPACE;
-    memcpy (cursor_ptr (&p->cur), name->ptr, i);
+    memmove (cursor_ptr (&p->cur), name->ptr, i);
     if (found) dns_label_pointer_write (cursor_ptr (&p->cur) + i, target);
     mark_written (p, n);
     return err;

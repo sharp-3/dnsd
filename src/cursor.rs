@@ -126,6 +126,12 @@ impl<'a> Reader<'a> {
         Ok(u32::from_be_bytes(self.array()?))
     }
 
+    /// Stop reading at `end` (the end of an RDATA).
+    pub(crate) fn set_end(&mut self, end: usize) {
+        assert!(self.pos <= end && end <= self.buf.len());
+        self.end = end;
+    }
+
     /// Run `f`; if it fails, rewind to where it started.
     pub(crate) fn attempt<T>(&mut self, f: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
         let start = self.pos;
@@ -212,6 +218,12 @@ impl<'a> Writer<'a> {
 
     pub fn u32(&mut self, v: u32) -> Result<()> {
         self.bytes(&v.to_be_bytes())
+    }
+
+    /// Overwrite two octets written earlier.
+    pub(crate) fn patch_u16(&mut self, at: usize, v: u16) {
+        assert!(at + 2 <= self.pos);
+        self.buf[at..at + 2].copy_from_slice(&v.to_be_bytes());
     }
 
     /// Run `f`; if it fails, rewind to where it started.

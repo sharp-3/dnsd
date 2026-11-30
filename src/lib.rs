@@ -14,9 +14,11 @@ pub mod header;
 pub mod label;
 pub mod name;
 pub mod params;
+pub mod question;
 
 pub use cursor::{Reader, Writer};
 pub use error::{Error, Result, Status};
 pub use header::Header;
 pub use name::{Name, NameRef};
 pub use params::{Class, Opcode, Rcode, Type};
+pub use question::Question;

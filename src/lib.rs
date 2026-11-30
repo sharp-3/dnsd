@@ -8,3 +8,15 @@
 //!   on error; `debug` never fails.
 //! - A name longer than 255 octets is a warning ([`Status::NameTooLong`]), not an error.
 
+pub mod cursor;
+pub mod error;
+pub mod header;
+pub mod label;
+pub mod name;
+pub mod params;
+
+pub use cursor::{Reader, Writer};
+pub use error::{Error, Result, Status};
+pub use header::Header;
+pub use name::{Name, NameRef};
+pub use params::{Class, Opcode, Rcode, Type};

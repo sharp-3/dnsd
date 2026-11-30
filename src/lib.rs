@@ -1,0 +1,10 @@
+//! DNS message handling: wire format, text format and debug output.
+//!
+//! Conversion functions follow the same rules as the C version:
+//! - `X::from_wire` / `X::to_wire` read from a [`Reader`] / write to a [`Writer`]. On error the
+//!   cursor goes back to where it was (labels recorded after that position are forgotten) and
+//!   nothing is returned or written.
+//! - `X::to_string` and `X::debug` append to a `String`. `to_string` leaves the string as it was
+//!   on error; `debug` never fails.
+//! - A name longer than 255 octets is a warning ([`Status::NameTooLong`]), not an error.
+

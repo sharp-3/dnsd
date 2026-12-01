@@ -6,6 +6,7 @@ use dnsd::{
     Class, Error, Header, Message, Name, NameRef, Question, Rdata, Reader, Record, Status, Type,
     Writer,
 };
+use dnsd::{FromWire, ToWire};
 
 fn read(buf: &[u8]) -> (dnsd::Result<Status>, Message<'_>, usize) {
     let mut r = Reader::new(buf);
@@ -307,4 +308,39 @@ fn reader_at_helper() {
     // the helper the other tests use starts reading after the header
     let buf = [0u8; HEADER_SIZE + 1];
     assert_eq!(HEADER_SIZE, reader_at(&buf, HEADER_SIZE).position());
+}
+
+#[test]
+fn trait_impls() {
+    // FromWire reads the header and the body together
+    let (msg, status) = Message::from_wire(&mut Reader::new(RESPONSE_WIRE)).unwrap();
+    assert_eq!(Status::Ok, status);
+    assert_eq!(
+        (1, 1, 1, 1),
+        (
+            msg.question.len(),
+            msg.answer.len(),
+            msg.authority.len(),
+            msg.additional.len()
+        )
+    );
+
+    // and fails as a whole: the reader is back before the header
+    let mut r = Reader::new(&RESPONSE_WIRE[..RESPONSE_WIRE.len() - 1]);
+    assert_eq!(Err(Error::Truncated), Message::from_wire(&mut r));
+    assert_eq!(0, r.position());
+
+    // ToWire writes the header and the body together
+    let n = names();
+    let msg = build_response(&n);
+    let mut buf = [0u8; 128];
+    let mut w = Writer::new(&mut buf);
+    assert_eq!(Ok(Status::Ok), msg.to_wire(&mut w, true));
+    assert_eq!(RESPONSE_WIRE, w.written());
+
+    // and fails as a whole: the writer is back before the header
+    let mut small = [0u8; 50];
+    let mut w = Writer::new(&mut small);
+    assert_eq!(Err(Error::NoSpace), msg.to_wire(&mut w, true));
+    assert_eq!(0, w.position());
 }

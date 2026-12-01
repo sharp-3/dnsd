@@ -3,6 +3,7 @@ use crate::error::{Result, Status};
 use crate::header::Header;
 use crate::question::Question;
 use crate::record::Record;
+use crate::wire::{FromWire, ToWire};
 
 /// A message: the header, and the sections once the body has been read.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -21,8 +22,9 @@ pub struct Message<'a> {
 impl<'a> Message<'a> {
     /// Read the header only, so it can be checked before the body is read.
     pub fn header_from_wire(r: &mut Reader<'a>) -> Result<Self> {
+        let (header, _) = Header::from_wire(r)?;
         Ok(Message {
-            header: Header::from_wire(r)?,
+            header,
             ..Message::default()
         })
     }
@@ -57,7 +59,7 @@ impl<'a> Message<'a> {
     }
 
     /// `compress` is unused: the header has no names.
-    pub fn header_to_wire(&self, w: &mut Writer, compress: bool) -> Result<()> {
+    pub fn header_to_wire(&self, w: &mut Writer, compress: bool) -> Result<Status> {
         self.header.to_wire(w, compress)
     }
 
@@ -114,5 +116,26 @@ impl<'a> Message<'a> {
             }
         }
         out
+    }
+}
+
+/// The header, then the body.
+impl<'a> FromWire<'a> for Message<'a> {
+    fn from_wire(r: &mut Reader<'a>) -> Result<(Self, Status)> {
+        r.attempt(|r| {
+            let mut msg = Message::header_from_wire(r)?;
+            let status = msg.body_from_wire(r)?;
+            Ok((msg, status))
+        })
+    }
+}
+
+/// The header, then the body.
+impl ToWire for Message<'_> {
+    fn to_wire(&self, w: &mut Writer, compress: bool) -> Result<Status> {
+        w.attempt(|w| {
+            let status = self.header_to_wire(w, compress)?;
+            Ok(status.merge(self.body_to_wire(w, compress)?))
+        })
     }
 }

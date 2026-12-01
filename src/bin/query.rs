@@ -8,7 +8,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use dnsd::header::HEADER_SIZE;
 use dnsd::{
-    Class, Error, Header, Name, NameRef, Opcode, Question, Reader, Record, Status, Type, Writer,
+    Class, Error, FromWire, Header, Name, NameRef, Opcode, Question, Reader, Record, Status,
+    ToWire, Type, Writer,
 };
 
 const TIMEOUT: Duration = Duration::from_millis(3000);
@@ -184,7 +185,7 @@ fn print_records(title: &str, count: u16, r: &mut Reader, uncompressed: bool) ->
 fn print_reply(msg: &[u8], uncompressed: bool) -> bool {
     let mut r = Reader::new(msg);
     let hdr = match Header::from_wire(&mut r) {
-        Ok(h) => h,
+        Ok((h, _)) => h,
         Err(e) => {
             report_error(e, "header");
             return false;
@@ -299,7 +300,7 @@ fn main() {
     let mut w = Writer::new(&mut query);
     if let Err(e) = hdr
         .to_wire(&mut w, false)
-        .and_then(|()| q.to_wire(&mut w, true))
+        .and_then(|_| q.to_wire(&mut w, true))
     {
         eprintln!("query: cannot build query: {e}");
         exit(1);

@@ -1,6 +1,7 @@
 //! RDATA.
 //!
 //! [`Rdata::from_wire`] is the only place that decides, from TYPE and CLASS, how RDATA is read.
+//! It takes them as arguments, so it is not a [`FromWire`] implementation; [`ToWire`] is.
 //! Writing and debug output follow the variant, so they cannot disagree with the reading.
 
 use std::fmt::Write as _;
@@ -10,6 +11,7 @@ use crate::cursor::{Reader, Writer};
 use crate::error::{Error, Result, Status};
 use crate::name::NameRef;
 use crate::params::{Class, Type};
+use crate::wire::{FromWire, ToWire};
 
 /// Most domain names in one RDATA (SOA, MINFO).
 pub const RDATA_NAMES_MAX: usize = 2;
@@ -138,66 +140,6 @@ impl<'a> Rdata<'a> {
                 _ => Rdata::Unknown(r.bytes(r.remaining())?),
             };
             Ok((rd, status))
-        })
-    }
-
-    /// Write the RDATA. The SRV target is never compressed (RFC 2782).
-    pub fn to_wire(&self, w: &mut Writer, compress: bool) -> Result<Status> {
-        w.attempt(|w| match *self {
-            Rdata::A(addr) => w.bytes(&addr).map(|()| Status::Ok),
-            Rdata::Aaaa(addr) => w.bytes(&addr).map(|()| Status::Ok),
-            Rdata::Ns(n)
-            | Rdata::Cname(n)
-            | Rdata::Ptr(n)
-            | Rdata::Dname(n)
-            | Rdata::Md(n)
-            | Rdata::Mf(n)
-            | Rdata::Mb(n)
-            | Rdata::Mg(n)
-            | Rdata::Mr(n) => n.to_wire(w, compress),
-            Rdata::Mx {
-                preference,
-                exchange,
-            } => {
-                w.u16(preference)?;
-                exchange.to_wire(w, compress)
-            }
-            Rdata::Srv {
-                priority,
-                weight,
-                port,
-                target,
-            } => {
-                w.u16(priority)?;
-                w.u16(weight)?;
-                w.u16(port)?;
-                target.to_wire(w, false)
-            }
-            Rdata::Soa {
-                mname,
-                rname,
-                serial,
-                refresh,
-                retry,
-                expire,
-                minimum,
-            } => {
-                let status = mname
-                    .to_wire(w, compress)?
-                    .merge(rname.to_wire(w, compress)?);
-                for v in [serial, refresh, retry, expire, minimum] {
-                    w.u32(v)?;
-                }
-                Ok(status)
-            }
-            Rdata::Minfo { rmailbx, emailbx } => Ok(rmailbx
-                .to_wire(w, compress)?
-                .merge(emailbx.to_wire(w, compress)?)),
-            Rdata::Txt(data) => {
-                check_strings(data)?;
-                w.bytes(data).map(|()| Status::Ok)
-            }
-            Rdata::Unknown(data) => w.bytes(data).map(|()| Status::Ok),
         })
     }
 
@@ -345,6 +287,68 @@ impl<'a> Rdata<'a> {
             }
         }
         out
+    }
+}
+
+impl ToWire for Rdata<'_> {
+    /// Write the RDATA. The SRV target is never compressed (RFC 2782).
+    fn to_wire(&self, w: &mut Writer, compress: bool) -> Result<Status> {
+        w.attempt(|w| match *self {
+            Rdata::A(addr) => w.bytes(&addr).map(|()| Status::Ok),
+            Rdata::Aaaa(addr) => w.bytes(&addr).map(|()| Status::Ok),
+            Rdata::Ns(n)
+            | Rdata::Cname(n)
+            | Rdata::Ptr(n)
+            | Rdata::Dname(n)
+            | Rdata::Md(n)
+            | Rdata::Mf(n)
+            | Rdata::Mb(n)
+            | Rdata::Mg(n)
+            | Rdata::Mr(n) => n.to_wire(w, compress),
+            Rdata::Mx {
+                preference,
+                exchange,
+            } => {
+                w.u16(preference)?;
+                exchange.to_wire(w, compress)
+            }
+            Rdata::Srv {
+                priority,
+                weight,
+                port,
+                target,
+            } => {
+                w.u16(priority)?;
+                w.u16(weight)?;
+                w.u16(port)?;
+                target.to_wire(w, false)
+            }
+            Rdata::Soa {
+                mname,
+                rname,
+                serial,
+                refresh,
+                retry,
+                expire,
+                minimum,
+            } => {
+                let status = mname
+                    .to_wire(w, compress)?
+                    .merge(rname.to_wire(w, compress)?);
+                for v in [serial, refresh, retry, expire, minimum] {
+                    w.u32(v)?;
+                }
+                Ok(status)
+            }
+            Rdata::Minfo { rmailbx, emailbx } => Ok(rmailbx
+                .to_wire(w, compress)?
+                .merge(emailbx.to_wire(w, compress)?)),
+            Rdata::Txt(data) => {
+                check_strings(data)?;
+                w.bytes(data).map(|()| Status::Ok)
+            }
+            Rdata::Unknown(data) => w.bytes(data).map(|()| Status::Ok),
+        })
     }
 }
 

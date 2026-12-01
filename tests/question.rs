@@ -3,6 +3,7 @@ mod common;
 use common::{name, packet, reader_at};
 use dnsd::header::HEADER_SIZE;
 use dnsd::{Class, Error, NameRef, Question, Status, Type, Writer};
+use dnsd::{FromWire, ToWire};
 
 #[test]
 fn from_wire() {

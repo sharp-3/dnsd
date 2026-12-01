@@ -8,6 +8,7 @@
 use crate::cursor::{Reader, Writer};
 use crate::error::{Error, Result, Status};
 use crate::label::{self, LabelIter, LabelType, POINTER_MAX, POINTER_SIZE};
+use crate::wire::{FromWire, ToWire};
 
 pub const NAME_MAX: usize = 255;
 
@@ -127,71 +128,6 @@ impl<'a> NameRef<'a> {
         self.wire.is_empty()
     }
 
-    /// Read a name. Pointers are checked but not followed: the ref keeps them.
-    pub fn from_wire(r: &mut Reader<'a>) -> Result<(Self, Status)> {
-        let buf = r.buf();
-        let start = r.position();
-
-        let mut it = LabelIter::new(&buf[..r.end()], start);
-        for (_, l) in &mut it {
-            if LabelType::Pointer == label::label_type(l) {
-                check_pointer(|o| r.is_label(o), l, start)?;
-            }
-        }
-        if let Some(e) = it.error() {
-            return Err(e);
-        }
-
-        let len = it.pos() - start;
-        let wire = &buf[start..start + len];
-        for (off, _) in LabelIter::new(wire, 0) {
-            r.mark_label(start + off);
-        }
-        r.skip(len)?;
-        Ok((NameRef { wire }, Status::of_name_len(len)))
-    }
-
-    /// Write a name. A name with a pointer is refused ([`Error::NameCompressed`]); with
-    /// `compress`, the longest suffix already in the message is replaced by a pointer.
-    pub fn to_wire(&self, w: &mut Writer, compress: bool) -> Result<Status> {
-        let status = self.check_uncompressed()?;
-        let start = w.position();
-
-        let mut i = self.wire.len();
-        let mut target = None;
-        if compress {
-            for (off, l) in LabelIter::new(self.wire, 0) {
-                if 0 == l[0] {
-                    break;
-                }
-                if let Some(t) = find_suffix(w, start, &self.wire[off..]) {
-                    i = off;
-                    target = Some(t);
-                    break;
-                }
-            }
-        }
-
-        let n = i + if target.is_some() { POINTER_SIZE } else { 0 };
-        if w.remaining() < n {
-            return Err(Error::NoSpace);
-        }
-        w.bytes(&self.wire[..i])?;
-        if let Some(t) = target {
-            let mut ptr = [0; POINTER_SIZE];
-            label::write_pointer(&mut ptr, t);
-            w.bytes(&ptr)?;
-        }
-
-        for (off, l) in LabelIter::new(&self.wire[..i], 0) {
-            if 0 == l[0] {
-                break;
-            }
-            w.mark_label(start + off);
-        }
-        Ok(status)
-    }
-
     /// The name is complete, has no pointer and nothing after the root label.
     pub fn check_uncompressed(&self) -> Result<Status> {
         let mut it = LabelIter::new(self.wire, 0);
@@ -252,6 +188,82 @@ impl<'a> NameRef<'a> {
             }
         }
         out
+    }
+}
+
+impl<'a> FromWire<'a> for NameRef<'a> {
+    /// Read a name. Pointers are checked but not followed: the ref keeps them.
+    fn from_wire(r: &mut Reader<'a>) -> Result<(Self, Status)> {
+        let buf = r.buf();
+        let start = r.position();
+
+        let mut it = LabelIter::new(&buf[..r.end()], start);
+        for (_, l) in &mut it {
+            if LabelType::Pointer == label::label_type(l) {
+                check_pointer(|o| r.is_label(o), l, start)?;
+            }
+        }
+        if let Some(e) = it.error() {
+            return Err(e);
+        }
+
+        let len = it.pos() - start;
+        let wire = &buf[start..start + len];
+        for (off, _) in LabelIter::new(wire, 0) {
+            r.mark_label(start + off);
+        }
+        r.skip(len)?;
+        Ok((NameRef { wire }, Status::of_name_len(len)))
+    }
+}
+
+impl ToWire for NameRef<'_> {
+    /// Write a name. A name with a pointer is refused ([`Error::NameCompressed`]); with
+    /// `compress`, the longest suffix already in the message is replaced by a pointer.
+    fn to_wire(&self, w: &mut Writer, compress: bool) -> Result<Status> {
+        let status = self.check_uncompressed()?;
+        let start = w.position();
+
+        let mut i = self.wire.len();
+        let mut target = None;
+        if compress {
+            for (off, l) in LabelIter::new(self.wire, 0) {
+                if 0 == l[0] {
+                    break;
+                }
+                if let Some(t) = find_suffix(w, start, &self.wire[off..]) {
+                    i = off;
+                    target = Some(t);
+                    break;
+                }
+            }
+        }
+
+        let n = i + if target.is_some() { POINTER_SIZE } else { 0 };
+        if w.remaining() < n {
+            return Err(Error::NoSpace);
+        }
+        w.bytes(&self.wire[..i])?;
+        if let Some(t) = target {
+            let mut ptr = [0; POINTER_SIZE];
+            label::write_pointer(&mut ptr, t);
+            w.bytes(&ptr)?;
+        }
+
+        for (off, l) in LabelIter::new(&self.wire[..i], 0) {
+            if 0 == l[0] {
+                break;
+            }
+            w.mark_label(start + off);
+        }
+        Ok(status)
+    }
+}
+
+/// Written as [`Name::to_ref`] would be.
+impl ToWire for Name {
+    fn to_wire(&self, w: &mut Writer, compress: bool) -> Result<Status> {
+        self.to_ref().to_wire(w, compress)
     }
 }
 

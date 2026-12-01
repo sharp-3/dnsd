@@ -5,6 +5,7 @@ use crate::error::{Error, Result, Status};
 use crate::name::NameRef;
 use crate::params::{Class, Type};
 use crate::rdata::Rdata;
+use crate::wire::{FromWire, ToWire};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Record<'a> {
@@ -20,8 +21,20 @@ pub struct Record<'a> {
 }
 
 impl<'a> Record<'a> {
+    pub fn debug<'s>(&self, out: &'s mut String) -> &'s mut String {
+        self.name.debug(out);
+        let _ = write!(out, "\t{}\t", self.ttl);
+        self.class.to_string(out);
+        out.push('\t');
+        self.rtype.to_string(out);
+        out.push('\t');
+        self.rdata.debug(out)
+    }
+}
+
+impl<'a> FromWire<'a> for Record<'a> {
     /// Read a record. The RDATA must take exactly RDLENGTH octets.
-    pub fn from_wire(r: &mut Reader<'a>) -> Result<(Self, Status)> {
+    fn from_wire(r: &mut Reader<'a>) -> Result<(Self, Status)> {
         r.attempt(|r| {
             let (name, status) = NameRef::from_wire(r)?;
             let rtype = Type(r.u16()?);
@@ -57,9 +70,11 @@ impl<'a> Record<'a> {
             ))
         })
     }
+}
 
+impl ToWire for Record<'_> {
     /// Write a record; RDLENGTH is filled in from what the RDATA took.
-    pub fn to_wire(&self, w: &mut Writer, compress: bool) -> Result<Status> {
+    fn to_wire(&self, w: &mut Writer, compress: bool) -> Result<Status> {
         w.attempt(|w| {
             let status = self.name.to_wire(w, compress)?;
             w.u16(self.rtype.0)?;
@@ -75,15 +90,5 @@ impl<'a> Record<'a> {
             w.patch_u16(rdlength_at, rdlength);
             Ok(status.merge(rstatus))
         })
-    }
-
-    pub fn debug<'s>(&self, out: &'s mut String) -> &'s mut String {
-        self.name.debug(out);
-        let _ = write!(out, "\t{}\t", self.ttl);
-        self.class.to_string(out);
-        out.push('\t');
-        self.rtype.to_string(out);
-        out.push('\t');
-        self.rdata.debug(out)
     }
 }

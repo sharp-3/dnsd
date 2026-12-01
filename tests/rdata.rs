@@ -1,6 +1,7 @@
 mod common;
 
 use common::{name, packet, reader_at};
+use dnsd::ToWire;
 use dnsd::header::HEADER_SIZE;
 use dnsd::{Class, Error, NameRef, Rdata, Status, Type, Writer};
 

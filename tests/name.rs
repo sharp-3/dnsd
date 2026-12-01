@@ -3,6 +3,7 @@ mod common;
 use common::{labels, name, packet, reader_at};
 use dnsd::header::HEADER_SIZE;
 use dnsd::{Error, Name, NameRef, Reader, Status, Writer};
+use dnsd::{FromWire, ToWire};
 
 // ---- Name::from_string ----
 

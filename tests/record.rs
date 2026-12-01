@@ -3,6 +3,7 @@ mod common;
 use common::{labels, name, packet, reader_at};
 use dnsd::header::HEADER_SIZE;
 use dnsd::{Class, Error, Name, NameRef, Question, Rdata, Record, Status, Type, Writer};
+use dnsd::{FromWire, ToWire};
 
 // owner "a.example." at 12, then TYPE CLASS TTL RDLENGTH RDATA
 const OWNER: &[u8] = b"\x01a\x07example\x00";
